@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singh Travels - Cash Bill</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+:root {
+  --navy:#12345a;
+  --blue:#1d5b91;
+  --ink:#172536;
+  --line:#496987;
+  --paper:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:24px;background:#e9eef4;
+  font-family:Arial,Helvetica,sans-serif;color:var(--ink);
+}
+.toolbar{
+  display:flex;justify-content:center;gap:10px;
+  flex-wrap:wrap;margin:0 auto 18px;
+}
+.toolbar button{
+  border:0;border-radius:7px;padding:12px 20px;
+  background:var(--navy);color:#fff;
+  font-weight:700;cursor:pointer;
+}
+.toolbar button:hover{opacity:.85}
+.toolbar .whatsapp-button{background:#168b45}
+.toolbar .sms-button{background:#2878b9}
+
+.bill{
+  width:min(1150px,100%);margin:auto;background:white;
+  border:3px solid var(--navy);padding:18px 22px 16px;
+  box-shadow:0 10px 28px #203a5520;position:relative;
+}
+.bill:before{
+  content:"";position:absolute;inset:7px;
+  border:1px solid #c5d2df;pointer-events:none;
+}
+.header{
+  display:grid;grid-template-columns:15% 65% 20%;
+  align-items:center;min-height:155px;
+  position:relative;z-index:1;
+}
+.logo{
+  width:88px;height:88px;border:3px solid var(--navy);
+  border-radius:50%;background:linear-gradient(145deg,#286ca5,#102d50);
+  color:white;display:flex;align-items:center;justify-content:center;
+  font-size:42px;font-weight:bold;margin:auto;
+}
+.company{text-align:center;color:var(--navy)}
+.cash-title{
+  display:inline-block;padding:4px 22px;
+  border-top:2px solid var(--blue);border-bottom:2px solid var(--blue);
+  font-size:16px;font-weight:800;letter-spacing:3px;
+}
+.company h1{
+  font-size:clamp(30px,4vw,46px);line-height:1.05;
+  margin:7px 0;color:var(--navy);font-weight:900;letter-spacing:2px;
+}
+.company h3{font-size:16px;margin:4px 0;color:#355b7e}
+.company p{font-size:15px;margin:7px 0 0;color:#34495e}
+.owner{
+  text-align:center;color:var(--navy);font-weight:700;
+  font-size:15px;line-height:1.5;
+}
+.owner img{
+  display:block;width:145px;height:88px;
+  object-fit:contain;margin:3px auto 0;
+}
+.bill-info{
+  display:flex;justify-content:space-between;align-items:center;
+  min-height:45px;padding:4px 10px;margin-top:2px;
+  border-top:2px solid var(--navy);border-bottom:1px solid #9fb1c3;
+  color:var(--navy);font-size:17px;font-weight:700;
+  position:relative;z-index:1;
+}
+.bill-number{
+  font-size:25px;color:#c13e5b;font-weight:900;margin-left:8px;
+}
+.date-area{display:flex;align-items:center;gap:10px}
+#billDate{
+  width:190px;height:36px;font:16px Arial;color:#172536;
+  border:1.5px solid #496987;border-radius:5px;
+  padding:5px 9px;background:#f7fafd;cursor:pointer;outline:none;
+}
+#billDate:focus{border:2px solid #1d5b91;background:#fff}
+.customer-line{
+  display:flex;align-items:center;gap:10px;min-height:54px;
+  padding:7px 10px;color:var(--navy);font-size:19px;
+  position:relative;z-index:1;
+}
+.customer-line strong{white-space:nowrap}
+.customer-line input{
+  flex:1;min-width:0;height:39px;border:1px solid #91a8bd;
+  border-radius:5px;background:#f7fafd;padding:5px 12px;
+  text-align:center;font:bold 23px Arial;color:#172536;outline:none;
+}
+.customer-line input:focus{border:2px solid var(--blue);background:#fff}
+
+.bill-table{
+  width:100%;border-collapse:collapse;table-layout:fixed;
+  color:var(--navy);position:relative;z-index:1;
+}
+.bill-table th,.bill-table td{border:1.5px solid var(--line)}
+.bill-table thead th{
+  height:43px;background:var(--navy);color:white;
+  text-align:center;font-size:18px;padding:6px;
+}
+.bill-table .sl-heading{font-size:14px;line-height:15px}
+.entry-row td{height:300px;vertical-align:top;padding:0}
+.bill-table input{
+  width:100%;height:100%;border:0;background:transparent;
+  padding:8px;outline:none;font:18px Arial;color:#172536;
+}
+.bill-table input:focus{background:#f1f7fc}
+#pickupTime,#dropTime,#km,#amount{
+  font-size:23px;font-weight:700;
+}
+#serial{text-align:center;font-size:22px;font-weight:700}
+.km-cell,.amount-cell{
+  height:300px;display:flex;flex-direction:column;
+}
+.km-writing-area,.amount-writing-area{
+  height:calc(100% - 76px);min-height:0;
+}
+.charge-label,.amount-total{
+  height:38px;flex:0 0 38px;border-top:1.5px solid var(--line);
+  display:flex;align-items:center;
+}
+.charge-label{
+  justify-content:flex-end;padding-right:10px;
+  font-size:16px;font-weight:700;
+}
+.amount-total input{
+  text-align:right;font-size:19px;font-weight:700;padding-right:10px;
+}
+.grand-total-row td{
+  height:45px;padding:3px 10px;vertical-align:middle;background:#eef3f8;
+}
+.grand-label{
+  text-align:right;font-size:23px;font-weight:900;color:var(--navy);
+}
+.grand-total-row input{
+  height:36px;text-align:right;font-size:24px;
+  font-weight:900;color:#bd3654;
+}
+.amount-words-row td{
+  height:43px;padding:9px 10px;font-size:16px;
+  color:var(--navy);background:#fbfcfe;
+}
+#amountInWords{font-weight:700;color:#172536;margin-left:5px}
+.signature-row td{height:83px;position:relative;background:#fff}
+.signature-image{
+  position:absolute;right:7%;top:0;width:165px;height:57px;
+  object-fit:contain;z-index:2;
+}
+.signature-text{
+  position:absolute;right:8%;bottom:7px;font-size:16px;
+  color:var(--navy);font-weight:700;
+  border-top:1px solid #71879b;padding:3px 22px 0;
+}
+.footer-note{
+  text-align:center;font-size:10px;color:#7b8b99;
+  margin-top:7px;letter-spacing:1px;
+}
+
+@media(max-width:700px){
+  body{padding:8px}
+  .bill{padding:10px}
+  .header{grid-template-columns:18% 62% 20%;min-height:120px}
+  .logo{width:55px;height:55px;font-size:28px}
+  .company h1{font-size:25px;letter-spacing:0}
+  .cash-title{font-size:11px}
+  .company h3,.company p,.owner{font-size:10px}
+  .owner img{width:80px;height:55px}
+  .bill-table thead th{font-size:12px}
+  .entry-row td{height:230px}
+  .km-cell,.amount-cell{height:230px}
+  .customer-line input{font-size:17px}
+  .bill-table input{font-size:14px}
+  .grand-label{font-size:16px}
+}
+
+@page{size:A4 landscape;margin:5mm}
+
+@media print{
+  html,body{
+    width:287mm;height:200mm;margin:0;padding:0;
+    background:#fff;overflow:hidden;
+  }
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toolbar{display:none!important}
+  .bill{
+    width:287mm;height:200mm;max-width:none;margin:0;
+    padding:2mm 3mm;border:1pt solid var(--navy);
+    box-shadow:none;overflow:hidden;display:flex;
+    flex-direction:column;break-inside:avoid;page-break-inside:avoid;
+  }
+  .bill:before{inset:1.5mm}
+  .header{
+    height:31mm;min-height:31mm;flex:0 0 31mm;
+    grid-template-columns:15% 65% 20%;
+  }
+  .logo{width:17mm;height:17mm;font-size:9mm;margin-top:2mm}
+  .cash-title{font-size:11pt;padding:1mm 5mm}
+  .company h1{font-size:25pt;margin:1mm 0;letter-spacing:1pt}
+  .company h3{font-size:10pt;margin:.5mm 0}
+  .company p{font-size:9pt;margin:1mm 0}
+  .owner{font-size:9pt}
+  .owner img{width:33mm;height:19mm;margin:0 auto}
+  .bill-info{
+    height:8mm;min-height:8mm;flex:0 0 8mm;font-size:10pt;
+  }
+  .bill-number{font-size:15pt}
+  #billDate{
+    width:42mm;height:7mm;font-size:10pt;
+    border:1px solid #496987;border-radius:1mm;
+    padding:1mm 2mm;background:#fff;
+  }
+  .customer-line{
+    height:9mm;min-height:9mm;flex:0 0 9mm;
+    font-size:11pt;padding:1mm 2mm;
+  }
+  .customer-line input{
+    height:7mm;font-size:13pt;border:1px solid #91a8bd;
+  }
+  .bill-table{
+    flex:1 1 auto;height:0;min-height:0;
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  .bill-table thead th{height:8mm;font-size:12pt;padding:1mm}
+  .entry-row td{height:69mm}
+  .km-cell,.amount-cell{height:69mm}
+  .km-writing-area,.amount-writing-area{height:calc(100% - 14mm)}
+  .charge-label,.amount-total{
+    height:7mm;flex:0 0 7mm;font-size:9pt;
+  }
+  .bill-table input{font-size:13pt;padding:1mm}
+  #pickupTime,#dropTime,#km,#amount,#serial{font-size:16pt!important}
+  .grand-total-row td{height:8mm;font-size:14pt;padding:0 2mm}
+  .grand-label{font-size:14pt}
+  .grand-total-row input{height:7mm;font-size:15pt}
+  .amount-words-row td{height:9mm;padding:1.5mm 2mm;font-size:9pt}
+  .signature-row td{height:17mm}
+  .signature-image{width:42mm;height:14mm;right:7%;top:0}
+  .signature-text{font-size:9pt;bottom:1mm}
+  .footer-note{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP SHARE AND BILL BUTTONS -->
+<div class="toolbar">
+  <button class="whatsapp-button" onclick="shareBillWhatsApp()">
+    SHARE ON WHATSAPP
+  </button>
+
+  <button class="sms-button" onclick="shareBillSMS()">
+    SHARE BY SMS
+  </button>
+
+  <button onclick="saveBill()">SAVE CHANGES</button>
+  <button onclick="printBill()">PRINT BILL</button>
+  <button onclick="exportExcel()">EXPORT EXCEL</button>
+  <button onclick="newBill()">NEW BILL</button>
+</div>
+
+<!-- CASH BILL -->
+<div class="bill" id="bill">
+
+  <div class="header">
+
+    <div class="logo">ੴ</div>
+
+    <div class="company">
+      <div class="cash-title">CASH BILL</div>
+      <h1>SINGH TRAVELS</h1>
+      <h3>RENT A CAR - 24 HRS. SERVICE</h3>
+      <h3>INNOVA, CRYSTA, SWIFT DIZIRE</h3>
+      <p>Balaji Nagar, Yapral, Hyderabad.</p>
+    </div>
+
+    <div class="owner">
+      SUBHASH<br>
+      Cell : 9959426420
+      <img src="./Innova.png" alt="Toyota Innova Crysta">
+    </div>
+
+  </div>
+
+  <div class="bill-info">
+    <div>
+      No.:
+      <span class="bill-number" id="billNumber">001</span>
+    </div>
+
+    <div class="date-area">
+      Date:
+      <input type="date" id="billDate"
+        aria-label="Select bill date"
+        onclick="if(this.showPicker)this.showPicker()">
+    </div>
+  </div>
+
+  <div class="customer-line">
+    <strong>M/s.</strong>
+    <input type="text" id="customerName"
+      placeholder="ENTER CUSTOMER NAME">
+  </div>
+
+  <table class="bill-table">
+    <colgroup>
+      <col style="width:6%">
+      <col style="width:24%">
+      <col style="width:32%">
+      <col style="width:16%">
+      <col style="width:22%">
+    </colgroup>
+
+    <thead>
+      <tr>
+        <th class="sl-heading">Sl.<br>No.</th>
+        <th>Pickup Time</th>
+        <th>Drop Time</th>
+        <th>Km</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr class="entry-row">
+        <td>
+          <input id="serial" type="text" aria-label="Serial number">
+        </td>
+
+        <td>
+          <input id="pickupTime" type="text" placeholder="Pickup time">
+        </td>
+
+        <td>
+          <input id="dropTime" type="text" placeholder="Drop time">
+        </td>
+
+        <td>
+          <div class="km-cell">
+            <div class="km-writing-area">
+              <input id="km" type="text" aria-label="Kilometres">
+            </div>
+            <div class="charge-label">Total :</div>
+            <div class="charge-label">Toll Charges :</div>
+          </div>
+        </td>
+
+        <td>
+          <div class="amount-cell">
+            <div class="amount-writing-area">
+              <input id="amount" type="number" min="0" placeholder="Amount">
+            </div>
+            <div class="amount-total">
+              <input id="total" type="number" min="0" aria-label="Total">
+            </div>
+            <div class="amount-total">
+              <input id="toll" type="number" min="0" aria-label="Toll charges">
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <tr class="grand-total-row">
+        <td colspan="4" class="grand-label">GRAND TOTAL :</td>
+        <td>
+          <input type="number" id="grandTotal" min="0"
+            aria-label="Grand total">
+        </td>
+      </tr>
+
+      <tr class="amount-words-row">
+        <td colspan="5">
+          <strong>Amount in Words:</strong>
+          <span id="amountInWords"></span>
+        </td>
+      </tr>
+
+      <tr class="signature-row">
+        <td colspan="5">
+          <img class="signature-image" src="./signature.png" alt="Signature">
+          <span class="signature-text">Signature</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-note">
+    THANK YOU FOR TRAVELLING WITH SINGH TRAVELS
+  </div>
+
+</div>
+
+<script>
+
+const fieldIds = [
+  "billDate",
+  "customerName",
+  "serial",
+  "pickupTime",
+  "dropTime",
+  "km",
+  "amount",
+  "total",
+  "toll",
+  "grandTotal",
+  "amountInWords"
+];
+
+/* AMOUNT INTO INDIAN RUPEES WORDS */
+
+function numberToIndianWords(value) {
+
+  const n = Math.floor(Number(value));
+
+  if (!Number.isFinite(n) || n < 0) return "";
+  if (n === 0) return "Zero Rupees Only";
+
+  const ones = [
+    "", "One", "Two", "Three", "Four", "Five",
+    "Six", "Seven", "Eight", "Nine", "Ten",
+    "Eleven", "Twelve", "Thirteen", "Fourteen",
+    "Fifteen", "Sixteen", "Seventeen", "Eighteen",
+    "Nineteen"
+  ];
+
+  const tens = [
+    "", "", "Twenty", "Thirty", "Forty",
+    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
+  ];
+
+  function underThousand(num) {
+    let out = "";
+
+    if (num >= 100) {
+      out += ones[Math.floor(num / 100)] + " Hundred ";
+      num %= 100;
+    }
+
+    if (num >= 20) {
+      out += tens[Math.floor(num / 10)] + " ";
+      num %= 10;
+    }
+
+    if (num > 0) out += ones[num] + " ";
+
+    return out.trim();
+  }
+
+  let num = n;
+  const parts = [];
+
+  const crore = Math.floor(num / 10000000);
+  num %= 10000000;
+
+  const lakh = Math.floor(num / 100000);
+  num %= 100000;
+
+  const thousand = Math.floor(num / 1000);
+  num %= 1000;
+
+  if (crore) parts.push(underThousand(crore) + " Crore");
+  if (lakh) parts.push(underThousand(lakh) + " Lakh");
+  if (thousand) parts.push(underThousand(thousand) + " Thousand");
+  if (num) parts.push(underThousand(num));
+
+  return parts.join(" ") + " Rupees Only";
+}
+
+/* AUTOMATIC AMOUNT IN WORDS */
+
+function updateAmountInWords() {
+  const amount = document.getElementById("grandTotal").value;
+
+  document.getElementById("amountInWords").textContent =
+    amount === "" ? "" : numberToIndianWords(amount);
+}
+
+document.getElementById("grandTotal")
+  .addEventListener("input", updateAmountInWords);
+
+/* BILL NUMBER */
+
+function getNextNumber() {
+  return Number(localStorage.getItem("singhNextBillNumber") || 1);
+}
+
+function showBillNumber() {
+  document.getElementById("billNumber").textContent =
+    String(getNextNumber()).padStart(3, "0");
+}
+
+/* GET BILL DATA */
+
+function getBillData() {
+  const data = {};
+
+  fieldIds.forEach(id => {
+    const element = document.getElementById(id);
+
+    data[id] = id === "amountInWords"
+      ? element.textContent
+      : element.value;
+  });
+
+  data.billNumber =
+    document.getElementById("billNumber").textContent;
+
+  return data;
+}
+
+/* SAVE BILL */
+
+function saveBill() {
+  updateAmountInWords();
+
+  localStorage.setItem(
+    "singhCurrentBill",
+    JSON.stringify(getBillData())
+  );
+
+  alert("Bill saved successfully!");
+}
+
+/* SAVE WITHOUT ALERT */
+
+function saveBillWithoutAlert() {
+  updateAmountInWords();
+
+  localStorage.setItem(
+    "singhCurrentBill",
+    JSON.stringify(getBillData())
+  );
+}
+
+/* LOAD SAVED BILL */
+
+function loadBill() {
+  const saved = localStorage.getItem("singhCurrentBill");
+
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+
+      fieldIds.forEach(id => {
+        if (data[id] !== undefined) {
+          if (id === "amountInWords") {
+            document.getElementById(id).textContent = data[id];
+          } else {
+            document.getElementById(id).value = data[id];
+          }
+        }
+      });
+
+    } catch (error) {
+      localStorage.removeItem("singhCurrentBill");
+    }
+  }
+
+  updateAmountInWords();
+  showBillNumber();
+}
+
+/* ADD PRINTED BILL TO REGISTER */
+
+function addBillToRegister() {
+  const data = getBillData();
+
+  const record = {
+    "Bill Number": data.billNumber,
+    "Customer Name": data.customerName,
+    "Date": data.billDate,
+    "Pickup Time": data.pickupTime,
+    "Drop Time": data.dropTime,
+    "KM": data.km,
+    "Amount": data.amount,
+    "Total": data.total,
+    "Toll Charges": data.toll,
+    "Grand Total": data.grandTotal
+  };
+
+  const records = JSON.parse(
+    localStorage.getItem("singhBillRegister") || "[]"
+  );
+
+  records.push(record);
+
+  localStorage.setItem(
+    "singhBillRegister",
+    JSON.stringify(records)
+  );
+}
+
+/* PRINT BILL */
+
+let printing = false;
+
+function printBill() {
+  if (printing) return;
+
+  updateAmountInWords();
+  saveBillWithoutAlert();
+
+  const requiredImages = [
+    ...document.querySelectorAll(".signature-image, .owner img")
+  ];
+
+  const missing = requiredImages.find(
+    img => !img.complete || img.naturalWidth === 0
+  );
+
+  if (missing) {
+    alert(
+      "An image is missing. Keep Innova.png and signature.png in the same folder as this HTML file, or update their image paths."
+    );
+    return;
+  }
+
+  printing = true;
+  window.print();
+}
+
+/* AFTER PRINT */
+
+window.addEventListener("afterprint", function() {
+  if (!printing) return;
+
+  printing = false;
+  addBillToRegister();
+
+  const next = getNextNumber() + 1;
+  localStorage.setItem("singhNextBillNumber", String(next));
+
+  fieldIds.forEach(id => {
+    if (id === "amountInWords") {
+      document.getElementById(id).textContent = "";
+    } else {
+      document.getElementById(id).value = "";
+    }
+  });
+
+  localStorage.removeItem("singhCurrentBill");
+  showBillNumber();
+});
+
+/* NEW BILL */
+
+function newBill() {
+  if (!confirm("Create a new bill? Unsaved entries will be cleared.")) {
+    return;
+  }
+
+  fieldIds.forEach(id => {
+    if (id === "amountInWords") {
+      document.getElementById(id).textContent = "";
+    } else {
+      document.getElementById(id).value = "";
+    }
+  });
+
+  localStorage.removeItem("singhCurrentBill");
+  showBillNumber();
+}
+
+/* EXPORT EXCEL */
+
+function exportExcel() {
+  const records = JSON.parse(
+    localStorage.getItem("singhBillRegister") || "[]"
+  );
+
+  if (!records.length) {
+    alert("No bill records available. Print a bill first.");
+    return;
+  }
+
+  if (typeof XLSX === "undefined") {
+    alert("Excel library not loaded. Check your internet connection.");
+    return;
+  }
+
+  const ws = XLSX.utils.json_to_sheet(records);
+  const wb = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    wb,
+    ws,
+    "Customer Bill Register"
+  );
+
+  XLSX.writeFile(
+    wb,
+    "Singh_Travels_Customer_Bills.xlsx"
+  );
+}
+
+/* SHARE BILL BY WHATSAPP OR SMS */
+
+function getShareMessage() {
+  updateAmountInWords();
+  const data = getBillData();
+
+  return [
+    "SINGH TRAVELS - CASH BILL",
+    "Bill No: " + (data.billNumber || ""),
+    "Date: " + (data.billDate || "Not entered"),
+    "Customer: " + (data.customerName || "Customer"),
+    "Pickup Time: " + (data.pickupTime || "Not entered"),
+    "Drop Time: " + (data.dropTime || "Not entered"),
+    "KM: " + (data.km || "Not entered"),
+    "Amount: Rs. " + (data.amount || "0"),
+    "Total: Rs. " + (data.total || "0"),
+    "Toll Charges: Rs. " + (data.toll || "0"),
+    "GRAND TOTAL: Rs. " + (data.grandTotal || "0"),
+    "Amount in Words: " + (data.amountInWords || ""),
+    "Thank you for travelling with Singh Travels.",
+    "Contact: 9959426420"
+  ].join("\n");
+}
+
+/* GET CUSTOMER MOBILE NUMBER */
+
+function getCustomerPhoneNumber() {
+  let phone = prompt(
+    "Enter customer mobile number (10 digits, or include country code):"
+  );
+
+  if (phone === null) return "";
+
+  phone = phone.replace(/\D/g, "");
+
+  if (phone.length === 10) {
+    phone = "91" + phone;
+  } else if (phone.length === 11 && phone.startsWith("0")) {
+    phone = "91" + phone.substring(1);
+  }
+
+  if (phone.length < 10 || phone.length > 15) {
+    alert("Please enter a valid mobile number with country code if needed.");
+    return "";
+  }
+
+  return phone;
+}
+
+/* WHATSAPP SHARE */
+
+function shareBillWhatsApp() {
+  const phone = getCustomerPhoneNumber();
+  if (!phone) return;
+
+  saveBillWithoutAlert();
+
+  const message = encodeURIComponent(getShareMessage());
+
+  const url =
+    "https://wa.me/" + phone + "?text=" + message;
+
+  window.open(url, "_blank");
+}
+
+/* SMS SHARE */
+
+function shareBillSMS() {
+  const phone = getCustomerPhoneNumber();
+  if (!phone) return;
+
+  saveBillWithoutAlert();
+
+  const message = encodeURIComponent(getShareMessage());
+
+  window.location.href =
+    "sms:" + phone + "?body=" + message;
+}
+
+/* START */
+
+loadBill();
+
+</script>
+</body>
+</html>
