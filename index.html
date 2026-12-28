@@ -257,27 +257,18 @@ body{
 
 <body>
 
-<!-- TOP SHARE AND BILL BUTTONS -->
 <div class="toolbar">
-  <button class="whatsapp-button" onclick="shareBillWhatsApp()">
-    SHARE ON WHATSAPP
-  </button>
-
-  <button class="sms-button" onclick="shareBillSMS()">
-    SHARE BY SMS
-  </button>
-
+  <button class="whatsapp-button" onclick="shareBillWhatsApp()">SHARE ON WHATSAPP</button>
+  <button class="sms-button" onclick="shareBillSMS()">SHARE BY SMS</button>
   <button onclick="saveBill()">SAVE CHANGES</button>
   <button onclick="printBill()">PRINT BILL</button>
   <button onclick="exportExcel()">EXPORT EXCEL</button>
   <button onclick="newBill()">NEW BILL</button>
 </div>
 
-<!-- CASH BILL -->
 <div class="bill" id="bill">
 
   <div class="header">
-
     <div class="logo">ੴ</div>
 
     <div class="company">
@@ -291,9 +282,8 @@ body{
     <div class="owner">
       SUBHASH<br>
       Cell : 9959426420
-      <img src="./Innova.png" alt="Toyota Innova Crysta">
+      <img src="./innova.png" alt="Toyota Innova Crysta">
     </div>
-
   </div>
 
   <div class="bill-info">
@@ -420,10 +410,7 @@ const fieldIds = [
   "amountInWords"
 ];
 
-/* AMOUNT INTO INDIAN RUPEES WORDS */
-
 function numberToIndianWords(value) {
-
   const n = Math.floor(Number(value));
 
   if (!Number.isFinite(n) || n < 0) return "";
@@ -480,8 +467,6 @@ function numberToIndianWords(value) {
   return parts.join(" ") + " Rupees Only";
 }
 
-/* AUTOMATIC AMOUNT IN WORDS */
-
 function updateAmountInWords() {
   const amount = document.getElementById("grandTotal").value;
 
@@ -492,8 +477,6 @@ function updateAmountInWords() {
 document.getElementById("grandTotal")
   .addEventListener("input", updateAmountInWords);
 
-/* BILL NUMBER */
-
 function getNextNumber() {
   return Number(localStorage.getItem("singhNextBillNumber") || 1);
 }
@@ -502,8 +485,6 @@ function showBillNumber() {
   document.getElementById("billNumber").textContent =
     String(getNextNumber()).padStart(3, "0");
 }
-
-/* GET BILL DATA */
 
 function getBillData() {
   const data = {};
@@ -522,8 +503,6 @@ function getBillData() {
   return data;
 }
 
-/* SAVE BILL */
-
 function saveBill() {
   updateAmountInWords();
 
@@ -535,8 +514,6 @@ function saveBill() {
   alert("Bill saved successfully!");
 }
 
-/* SAVE WITHOUT ALERT */
-
 function saveBillWithoutAlert() {
   updateAmountInWords();
 
@@ -545,8 +522,6 @@ function saveBillWithoutAlert() {
     JSON.stringify(getBillData())
   );
 }
-
-/* LOAD SAVED BILL */
 
 function loadBill() {
   const saved = localStorage.getItem("singhCurrentBill");
@@ -573,8 +548,6 @@ function loadBill() {
   updateAmountInWords();
   showBillNumber();
 }
-
-/* ADD PRINTED BILL TO REGISTER */
 
 function addBillToRegister() {
   const data = getBillData();
@@ -604,8 +577,6 @@ function addBillToRegister() {
   );
 }
 
-/* PRINT BILL */
-
 let printing = false;
 
 function printBill() {
@@ -624,7 +595,7 @@ function printBill() {
 
   if (missing) {
     alert(
-      "An image is missing. Keep Innova.png and signature.png in the same folder as this HTML file, or update their image paths."
+      "An image is missing. Keep innova.png and signature.png in the same folder as this HTML file, or update their image paths."
     );
     return;
   }
@@ -632,8 +603,6 @@ function printBill() {
   printing = true;
   window.print();
 }
-
-/* AFTER PRINT */
 
 window.addEventListener("afterprint", function() {
   if (!printing) return;
@@ -656,8 +625,6 @@ window.addEventListener("afterprint", function() {
   showBillNumber();
 });
 
-/* NEW BILL */
-
 function newBill() {
   if (!confirm("Create a new bill? Unsaved entries will be cleared.")) {
     return;
@@ -674,8 +641,6 @@ function newBill() {
   localStorage.removeItem("singhCurrentBill");
   showBillNumber();
 }
-
-/* EXPORT EXCEL */
 
 function exportExcel() {
   const records = JSON.parse(
@@ -707,8 +672,6 @@ function exportExcel() {
   );
 }
 
-/* SHARE BILL BY WHATSAPP OR SMS */
-
 function getShareMessage() {
   updateAmountInWords();
   const data = getBillData();
@@ -730,8 +693,6 @@ function getShareMessage() {
     "Contact: 9959426420"
   ].join("\n");
 }
-
-/* GET CUSTOMER MOBILE NUMBER */
 
 function getCustomerPhoneNumber() {
   let phone = prompt(
@@ -756,8 +717,6 @@ function getCustomerPhoneNumber() {
   return phone;
 }
 
-/* WHATSAPP SHARE */
-
 function shareBillWhatsApp() {
   const phone = getCustomerPhoneNumber();
   if (!phone) return;
@@ -772,8 +731,6 @@ function shareBillWhatsApp() {
   window.open(url, "_blank");
 }
 
-/* SMS SHARE */
-
 function shareBillSMS() {
   const phone = getCustomerPhoneNumber();
   if (!phone) return;
@@ -785,8 +742,6 @@ function shareBillSMS() {
   window.location.href =
     "sms:" + phone + "?body=" + message;
 }
-
-/* START */
 
 loadBill();
 
